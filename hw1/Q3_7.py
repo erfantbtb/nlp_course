@@ -30,8 +30,24 @@ class NGram:
                 self.probabilities[key] = value / num_tokens
                     
         elif self.mode == "bigram":
-            pass
-        
+            num_tokens = 0 
+            
+            for sentence in sentences:
+                sentence = self.start_token + sentence + self.end_token 
+                
+                for i in range(len(sentence.split(" "))):
+                    if i+1 == len(sentence.split(" ")):
+                        break
+                     
+                    else:
+                        num_tokens += 1
+                        token = sentence.split(" ")[i: i+2]
+                        token = token[0] + " " + token[1]
+                        self.counts[token] = self.counts.get(token, 0) + 1
+                        
+            for key, value in self.counts.items():
+                self.probabilities[key] = value / num_tokens        
+                
         return self.counts, self.probabilities
              
     def predict(self, sentence: str):
@@ -42,7 +58,15 @@ class NGram:
                 prob = prob*self.probabilities[token]
                   
         elif self.mode == "bigram":
-            pass 
+            sentence = self.start_token + sentence + self.end_token
+            for i in range(len(sentence.split(" "))):
+                if i+1 == len(sentence.split(" ")):
+                    break
+                    
+                else:
+                    token = sentence.split(" ")[i: i+2]
+                    token = token[0] + " " + token[1]
+                    prob = prob*self.probabilities[token]
         
         return prob 
     
@@ -52,6 +76,9 @@ class NGram:
         
         elif self.mode == "bigram":
             pass
+        
+    def generate_random_sentences():
+        pass
     
     def __str__(self):
         return 'NGram(N=' + str(self.N) + ", start_token=" + self.start_token + ", end_token=" + self.end_token + ")"
@@ -65,7 +92,7 @@ sentences = [
 ]
 example = "I am Sam"
 
-model = NGram(N=1)
+model = NGram(N=2)
 
 model_counts, model_probs = model.train(sentences)
 model_predictions = model.predict(example)
